@@ -29,7 +29,6 @@ struct ContentView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 13)
 
-                // Message history
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: 10) {
@@ -93,7 +92,9 @@ struct ContentView: View {
                         }
                         .padding(.horizontal, 14)
                         .padding(.bottom, 12)
+                        .frame(maxWidth: .infinity)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .scrollDismissesKeyboard(.interactively)
                     .onChange(of: radio.messages.count) { _ in
                         if let last = radio.messages.last {
@@ -104,9 +105,10 @@ struct ContentView: View {
                     }
                 }
 
-                // Composer is now outside the ScrollView
                 composer
             }
+            // CRITICAL: Make the entire interface occupy the screen.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .preferredColorScheme(.dark)
     }
@@ -161,8 +163,7 @@ struct ContentView: View {
     }
 
     private var composer: some View {
-        VStack(spacing: 6) {
-            // Keyboard dismissal control
+        VStack(spacing: 5) {
             if composerFocused {
                 HStack {
                     Spacer()
@@ -170,12 +171,9 @@ struct ContentView: View {
                     Button {
                         composerFocused = false
                     } label: {
-                        HStack(spacing: 5) {
-                            Text("Done")
-                            Image(systemName: "keyboard.chevron.compact.down")
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.green)
+                        Label("Done", systemImage: "keyboard.chevron.compact.down")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.green)
                     }
                 }
                 .padding(.horizontal, 14)
@@ -192,7 +190,7 @@ struct ContentView: View {
                     .submitLabel(.send)
                     .focused($composerFocused)
                     .onSubmit {
-                        radio.send()
+                        sendMessage()
                     }
                     .padding(.horizontal, 13)
                     .padding(.vertical, 11)
@@ -204,12 +202,12 @@ struct ContentView: View {
                     )
 
                 Button {
-                    radio.send()
+                    sendMessage()
                 } label: {
                     Image(systemName: "arrow.up")
                         .font(.headline.bold())
                         .foregroundColor(.black)
-                        .frame(width: 44, height: 44)
+                        .frame(width: 48, height: 48)
                         .background(Color.green)
                         .clipShape(Circle())
                 }
@@ -226,6 +224,15 @@ struct ContentView: View {
         }
         .padding(.top, 10)
         .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
         .background(.ultraThinMaterial)
+    }
+
+    private func sendMessage() {
+        guard !radio.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+
+        radio.send()
     }
 }
