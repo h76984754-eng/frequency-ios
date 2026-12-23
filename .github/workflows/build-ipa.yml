@@ -1,21 +1,25 @@
+
 name: Build FREQUENCY iOS IPA
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build iPhone application
     runs-on: macos-15-intel
+
     steps:
-      - name: Check out source
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Show Xcode version
+      - name: Check Xcode
         run: xcodebuild -version
 
       - name: Install XcodeGen
@@ -24,35 +28,25 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build unsigned iPhone app
+      - name: Compile FREQUENCY
         run: |
-          set -o pipefail
-          xcodebuild \\
-            -project Frequency.xcodeproj \\
-            -scheme Frequency \\
-            -configuration Release \\
-            -sdk iphoneos \\
-            -destination 'generic/platform=iOS' \\
-            -derivedDataPath build/DerivedData \\
-            CODE_SIGNING_ALLOWED=NO \\
-            CODE_SIGNING_REQUIRED=NO \\
-            CODE_SIGN_IDENTITY="" \\
-            build | tee build.log
+          xcodebuild \
+            -project Frequency.xcodeproj \
+            -scheme Frequency \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-      - name: Package unsigned IPA
+      - name: Package IPA
         run: |
-          set -euo pipefail
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/FREQUENCY.app"
-          if [ ! -d "$APP_PATH" ]; then
-            echo "Expected app not found. Build products:"
-            find build/DerivedData/Build/Products -maxdepth 4 -print
-            exit 1
-          fi
-          mkdir -p package/Payload
-          cp -R "$APP_PATH" package/Payload/FREQUENCY.app
-          cd package
-          /usr/bin/zip -qry ../FREQUENCY-unsigned.ipa Payload
-          cd ..
+          mkdir -p Payload
+
+          cp -R build/Build/Products/Release-iphoneos/Frequency.app Payload/
+
+          zip -r FREQUENCY-unsigned.ipa Payload
+
           shasum -a 256 FREQUENCY-unsigned.ipa > FREQUENCY-unsigned.ipa.sha256
 
       - name: Upload IPA artifact
@@ -62,5 +56,4 @@ jobs:
           path: |
             FREQUENCY-unsigned.ipa
             FREQUENCY-unsigned.ipa.sha256
-          if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
