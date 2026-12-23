@@ -92,7 +92,6 @@ struct ContentView: View {
                         }
                         .padding(.horizontal, 14)
                         .padding(.bottom, 12)
-                        .frame(maxWidth: .infinity)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .scrollDismissesKeyboard(.interactively)
@@ -104,11 +103,12 @@ struct ContentView: View {
                         }
                     }
                 }
-
-                composer
             }
-            // CRITICAL: Make the entire interface occupy the screen.
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        // Composer is attached to the entire screen, not the chat.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            composer
         }
         .preferredColorScheme(.dark)
     }
@@ -171,35 +171,42 @@ struct ContentView: View {
                     Button {
                         composerFocused = false
                     } label: {
-                        Label("Done", systemImage: "keyboard.chevron.compact.down")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.green)
+                        Label(
+                            "Done",
+                            systemImage: "keyboard.chevron.compact.down"
+                        )
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.green)
                     }
                 }
                 .padding(.horizontal, 14)
             }
 
             HStack(alignment: .bottom, spacing: 9) {
-                TextField("Type a message…", text: $radio.draft, axis: .vertical)
-                    .font(.body)
-                    .foregroundColor(.white)
-                    .tint(.green)
-                    .lineLimit(1...4)
-                    .textInputAutocapitalization(.sentences)
-                    .autocorrectionDisabled(false)
-                    .submitLabel(.send)
-                    .focused($composerFocused)
-                    .onSubmit {
-                        sendMessage()
-                    }
-                    .padding(.horizontal, 13)
-                    .padding(.vertical, 11)
-                    .background(Color.white.opacity(0.13))
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                    )
+                TextField(
+                    "Type a message…",
+                    text: $radio.draft,
+                    axis: .vertical
+                )
+                .font(.body)
+                .foregroundColor(.white)
+                .tint(.green)
+                .lineLimit(1...4)
+                .textInputAutocapitalization(.sentences)
+                .autocorrectionDisabled(false)
+                .submitLabel(.send)
+                .focused($composerFocused)
+                .onSubmit {
+                    sendMessage()
+                }
+                .padding(.horizontal, 13)
+                .padding(.vertical, 11)
+                .background(Color.white.opacity(0.13))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                )
 
                 Button {
                     sendMessage()
@@ -213,11 +220,14 @@ struct ContentView: View {
                 }
                 .accessibilityLabel("Send message")
                 .disabled(
-                    radio.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    radio.draft.trimmingCharacters(
+                        in: .whitespacesAndNewlines
+                    ).isEmpty
                 )
                 .opacity(
-                    radio.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    ? 0.55 : 1
+                    radio.draft.trimmingCharacters(
+                        in: .whitespacesAndNewlines
+                    ).isEmpty ? 0.55 : 1
                 )
             }
             .padding(.horizontal, 12)
@@ -229,7 +239,9 @@ struct ContentView: View {
     }
 
     private func sendMessage() {
-        guard !radio.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard !radio.draft.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        ).isEmpty else {
             return
         }
 
