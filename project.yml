@@ -1,34 +1,28 @@
-
 name: Frequency
-
 options:
   bundleIdPrefix: com.frequency
   deploymentTarget:
     iOS: "16.0"
-
 settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-
 targets:
   Frequency:
     type: application
     platform: iOS
-
     sources:
       - path: .
         includes:
           - BluetoothRadio.swift
           - ContentView.swift
           - FrequencyApp.swift
-
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.frequency.messenger
-        INFOPLIST_KEY_CFBundleDisplayName: FREQUENCY
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "FREQUENCY uses Bluetooth to communicate with nearby devices."
+        PRODUCT_NAME: FREQUENCY
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
         GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGNING_ALLOWED: NO
-
-        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_CFBundleDisplayName: FREQUENCY
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "FREQUENCY uses Bluetooth to discover nearby FREQUENCY users and exchange offline messages."
+        INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription: "FREQUENCY advertises a Bluetooth service so nearby FREQUENCY users can connect."
