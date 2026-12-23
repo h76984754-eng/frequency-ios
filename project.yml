@@ -1,0 +1,23 @@
+name: Frequency
+options:
+  bundleIdPrefix: com.frequency
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Frequency:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios/Frequency
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.frequency.offlinechat
+        PRODUCT_NAME: FREQUENCY
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "FREQUENCY uses Bluetooth to discover nearby devices and exchange offline messages."
+        INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription: "FREQUENCY advertises a local Bluetooth service so nearby devices can send messages."
+        INFOPLIST_KEY_CFBundleDisplayName: FREQUENCY
+        CODE_SIGN_STYLE: Automatic
